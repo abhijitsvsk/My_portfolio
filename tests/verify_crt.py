@@ -148,7 +148,7 @@ def run():
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: page_errors.append(str(e)))
 
-            page.goto(f"http://127.0.0.1:{port}/", wait_until="networkidle")
+            page.goto(f"http://127.0.0.1:{port}/?dev=1", wait_until="networkidle")
             page.wait_for_selector("#sec-profile", timeout=10000)
             page.wait_for_timeout(750)
 
@@ -613,21 +613,23 @@ def run():
                 pg.wait_for_timeout(650)
                 m = pg.evaluate("""() => {
                     const clip = document.getElementById('crt-clip').getBoundingClientRect();
+                    const corner = document.getElementById('corner-controls');
+                    const tuneHidden = getComputedStyle(corner).display === 'none';
                     const tune = document.getElementById('tune-trigger').getBoundingClientRect();
                     const chin = document.getElementById('mobile-chin').getBoundingClientRect();
                     return {
                         areaPct: Number(((clip.width * clip.height) / (window.innerWidth * window.innerHeight) * 100).toFixed(1)),
                         overflowX: document.documentElement.scrollWidth > window.innerWidth,
                         hasChin: document.getElementById('monitor-wrap').classList.contains('has-mobile-chin'),
-                        tuneOffGlass: tune.top >= clip.bottom - 1,
+                        tuneHidden,
+                        tuneOffGlass: tuneHidden || tune.top >= clip.bottom - 1,
                         chinTop: Math.round(chin.top),
                         tuneTop: Math.round(tune.top),
                     };
                 }""")
                 print(f"Viewport {label}: {m}")
                 assert not m["overflowX"]
-                if vw <= 390:
-                    assert m["tuneOffGlass"], f"Mobile TUNE overlapped CRT glass at {label}: {m}"
+                assert m["tuneHidden"], f"Public URL should hide TUNE/CP1 at {label}: {m}"
                 pg.screenshot(path=str(OUT / f"vp-{label}.png"))
                 c2.close()
 

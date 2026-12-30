@@ -31,7 +31,7 @@ def run():
             page.on("console", lambda m: errors.append(f"CONSOLE: {m.text}") if m.type == "error" else None)
             page.on("pageerror", lambda e: errors.append(f"PAGEERR: {e}"))
 
-            page.goto(f"http://127.0.0.1:{port}/", wait_until="networkidle")
+            page.goto(f"http://127.0.0.1:{port}/?dev=1", wait_until="networkidle")
             page.wait_for_selector("#companion", timeout=10000)
             page.wait_for_timeout(1600)
 

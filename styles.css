@@ -1442,6 +1442,12 @@ html, body {
   opacity: 0;
   pointer-events: none;
 }
+/* Final public site hides TUNE, CP1, drawer, and scrim unless ?dev=1 or ?opening */
+#app-stage:not([data-tuner="true"]) #corner-controls,
+#app-stage:not([data-tuner="true"]) #tune-drawer,
+#app-stage:not([data-tuner="true"]) #tune-scrim {
+  display: none !important;
+}
 .checkpoint-bar {
   background: #e2ddd2;
   margin: -12px -14px 16px;

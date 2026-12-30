@@ -20,7 +20,7 @@ def run():
             p.set_default_navigation_timeout(30000)
             errors=[]
             p.on('pageerror',lambda e:errors.append(str(e)))
-            p.goto(f'http://127.0.0.1:{srv.server_port}/',wait_until='networkidle')
+            p.goto(f'http://127.0.0.1:{srv.server_port}/?dev=1',wait_until='networkidle')
             p.wait_for_selector('.interest-tile',state='attached')
             assert p.locator('.interest-tile').count()==5
             # The selected crop already contains its CRT treatment. Verify all RGBA
@@ -60,8 +60,9 @@ def run():
             assert phone.get_attribute('href')=='tel:'+number and not phone.get_attribute('target')
             assert p.locator('.contact-box a').first.get_attribute('href').startswith('mailto:')
             assert p.request.get(p.locator('a[href$=".pdf"]').first.evaluate('e=>e.href')).body().startswith(b'%PDF')
-            assert p.request.get(p.url+'docs/checkpoints/cp7-pre-content/README.md').status==403
-            assert p.request.get(p.url+'assets/private.pdf').status==403
+            base=f'http://127.0.0.1:{srv.server_port}/'
+            assert p.request.get(base+'docs/checkpoints/cp7-pre-content/README.md').status==403
+            assert p.request.get(base+'assets/private.pdf').status==403
             assert p.locator('.project-card').count()==3
             assert p.locator('.archive details').count()==3
             assert p.locator('.contact-box [data-icon]').evaluate_all(

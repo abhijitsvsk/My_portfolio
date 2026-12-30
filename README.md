@@ -2,7 +2,7 @@
 
 My personal portfolio designed like a vintage IBM 5151 green-phosphor CRT terminal.
 
-**Live site:** https://crt-portfolio-preview.abhijit-svsk05.workers.dev
+**Live site:** https://portfolio.abhijit-svsk05.workers.dev
 
 ## What’s inside
 
@@ -11,7 +11,6 @@ My personal portfolio designed like a vintage IBM 5151 green-phosphor CRT termin
 - **Interactive touches:** Pixel companion, clickable skill proofs, draggable **Off the Clock** interest board, and a mini terminal (press `/` or tap `>_ [ / ]`).
 - **Featured projects:** *Super Send*, *RecoverAI*, and *The Commandment* — each with its own terminal-style write-up page.
 - **Mobile & accessibility friendly:** Built for portrait and sideways phones, reduced-motion mode, and WebGL fallback.
-- **Custom tuner:** Tap **`TUNE`** to try different green phosphor shades, fonts, bezel thickness, and layouts.
 
 ## Built with
 
@@ -25,7 +24,7 @@ My personal portfolio designed like a vintage IBM 5151 green-phosphor CRT termin
 python3 -X utf8 preview.py
 ```
 
-Open `http://127.0.0.1:8766/`. Add `?dev=1` to the URL to show developer checkpoints and JSON config export.
+Open `http://127.0.0.1:8766/`. Add `?dev=1` to the URL to open the customizer (`TUNE`), developer checkpoints, and JSON config export.
 
 ## Checks
 

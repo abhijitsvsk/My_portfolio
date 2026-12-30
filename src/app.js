@@ -27,10 +27,12 @@ const SVG_ARROW_DOWN = `<svg width="18" height="18" viewBox="0 0 16 16" fill="no
 
 const previewOpening = new URLSearchParams(location.search).has('opening');
 const isDev = new URLSearchParams(location.search).get('dev') === '1';
+const showTuner = isDev || previewOpening;
 const STORAGE_KEY = previewOpening ? BASE_KEY + '-opening' : BASE_KEY;
 let opening;
 const stage = document.getElementById('app-stage');
 if (isDev && stage) stage.dataset.dev = 'true';
+if (showTuner && stage) stage.dataset.tuner = 'true';
 const monitorWrap = document.getElementById('monitor-wrap');
 const bezelCanvas = document.getElementById('bezel-canvas');
 const crtClip = document.getElementById('crt-clip');
@@ -1173,6 +1175,7 @@ let closeTuneDrawer = null;
 
 function wireTuner() {
   const toggleDrawer = (open) => {
+    if (open && !showTuner) return;
     const wasOpen = !tuneDrawer.hidden;
     tuneDrawer.hidden = !open;
     if (tuneScrim) tuneScrim.hidden = !open;
