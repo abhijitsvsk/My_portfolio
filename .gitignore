@@ -1,0 +1,13 @@
+refs/
+docs/
+*.pdf
+!assets/Abhijit-S.pdf
+.env*
+__pycache__/
+*.pyc
+test-results/
+playwright-report/
+scratch/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Abhijit S. — CRT Terminal Portfolio</title>
+  <link rel="preload" href="./assets/portrait.png" as="image" />
+  <meta name="description" content="Abhijit S. · AI and Data Science student in Kerala building developer tools, automation and full-stack applications." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230e1511'/%3E%3Crect x='3' y='3' width='26' height='26' rx='3' fill='none' stroke='%23dbd5c8' stroke-width='3'/%3E%3Cpath d='M9 21h14v2.5H9z' fill='%2398e6af'/%3E%3C/svg%3E" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./src/content.css" />
+  <link rel="stylesheet" href="./src/opening.css" />
+  <link rel="stylesheet" href="./src/elements-studio.css" />
+</head>
+<body>
+  <div id="app-stage" data-screen-mode="flat" data-preview="desktop" data-checkpoint="creative">
+    <!-- Main monitor container (scoped @container root for Desktop / Phone toggle) -->
+    <div id="monitor-shell">
+      <div id="monitor-wrap" data-preview="desktop">
+        <!-- z:1 — Real Three.js r180 IBM 5151 thick bezel (+ Mode 2 bowed CRT mesh) -->
+        <canvas id="bezel-canvas" aria-hidden="true"></canvas>
+
+        <!-- CSS fallback bevel (strictly only when WebGL fails or loses context) -->
+        <div id="fallback-bezel" aria-hidden="true"></div>
+
+        <!-- z:2 — Outer rounded clip matching 3D aperture (protects Windows scrollbar corners) -->
+        <div id="crt-clip">
+          <main id="crt-viewport" tabindex="0" aria-label="Terminal portfolio screen">
+            <div id="crt-content"></div>
+          </main>
+
+          <!-- Locked overlay paint order: scanlines -> sheen -> outer vignette -->
+          <div id="crt-overlays" aria-hidden="true">
+            <div class="crt-scanlines"></div>
+            <div class="crt-sheen"></div>
+            <div class="crt-vignette"></div>
+          </div>
+
+          <!-- ~0.4s power-on flicker + ~0.2s project wipe -->
+          <div id="crt-powerline" aria-hidden="true"></div>
+          <div id="crt-wipe" aria-hidden="true"></div>
+
+          <!-- Curved 3D mode click/hover raycast overlay (active only in 'curved' mode) -->
+          <div id="curved-hit-surface" aria-hidden="true"></div>
+        </div>
+
+        <!-- z:3 — Accessible HTML sliders projected over 3D black rotary knobs -->
+        <div id="knob-layer" aria-label="Monitor display controls">
+          <div
+            id="knob-contrast"
+            class="knob-hit"
+            role="slider"
+            tabindex="0"
+            aria-label="Monitor contrast"
+            aria-valuemin="78"
+            aria-valuemax="125"
+            aria-valuenow="100"
+            title="Drag or press Arrow keys to adjust contrast"
+          ><span class="knob-tip">CONTRAST</span></div>
+          <div
+            id="knob-brightness"
+            class="knob-hit"
+            role="slider"
+            tabindex="0"
+            aria-label="Monitor brightness"
+            aria-valuemin="72"
+            aria-valuemax="128"
+            aria-valuenow="100"
+            title="Drag or press Arrow keys to adjust brightness"
+          ><span class="knob-tip">BRIGHT</span></div>
+        </div>
+
+        <!-- z:4 — Slim ~44px putty-tan bottom strip preserving IBM 5151 DNA on phones -->
+        <div id="mobile-chin" aria-label="Compact monitor controls">
+          <div class="mini-badge">
+            <span class="mini-badge-brand">ABHIJIT</span>
+            <span class="mini-badge-sub">CRT</span>
+          </div>
+          <div class="mini-knobs">
+            <button type="button" id="mini-contrast-btn" class="mini-knob" aria-label="Cycle contrast" title="Contrast">
+              <span class="mini-icon mini-icon-contrast" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="mini-brightness-btn" class="mini-knob" aria-label="Cycle brightness" title="Brightness">
+              <span class="mini-icon mini-icon-bright" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- z:20 — Quiet matte-taupe engraved corner controls (zero neon over the cream bezel!) -->
+    <div id="corner-controls">
+      <button
+        type="button"
+        id="tune-trigger"
+        aria-expanded="false"
+        aria-controls="tune-drawer"
+        title="Open visual customizer"
+      >
+        <span class="tune-dot" aria-hidden="true"></span>
+        <span>TUNE</span>
+      </button>
+      <button
+        type="button"
+        id="cp-trigger"
+        title="One-click toggle between Creative v2 and saved Checkpoint 1"
+      >↩ CP1</button>
+    </div>
+
+    <!-- z:22 — Visible indicator while layout Edit mode is active -->
+    <div id="edit-banner" hidden role="status">
+      <span>EDIT MODE ON</span>
+      <button type="button" id="edit-done-btn" class="crt-btn">Done</button>
+    </div>
+
+    <!-- z:24 — Backdrop scrim for phone/landscape bottom-sheet tuner -->
+    <div id="tune-scrim" hidden aria-hidden="true"></div>
+
+    <!-- z:25 — Left-docked 3-tab visual tuner (never covers right-side IBM knobs on desktop!) -->
+    <aside id="tune-drawer" hidden aria-label="Interactive visual customizer">
+      <div class="tune-head">
+        <div>
+          <strong class="tune-title">Monitor Tuner</strong>
+          <span class="tune-sub" id="gpu-status">Initializing 3D…</span>
+        </div>
+        <button type="button" id="tune-close" class="tune-icon-btn" aria-label="Close tuner">×</button>
+      </div>
+
+      <div class="tune-tabs" role="tablist" aria-label="Tuner sections">
+        <button type="button" class="tune-tab is-active" role="tab" aria-selected="true" data-tab="presets">Presets</button>
+        <button type="button" class="tune-tab" role="tab" aria-selected="false" data-tab="type">Layout &amp; Type</button>
+        <button type="button" class="tune-tab" role="tab" aria-selected="false" data-tab="advanced">Advanced</button>
+      </div>
+
+      <div class="tune-body" id="tune-body">
+        <!-- Tab 1: Presets (fast 10s visual comparison) -->
+        <section class="tune-panel is-active" data-panel="presets">
+          <div class="tune-group checkpoint-bar">
+            <span class="tune-label" style="margin-bottom:4px;">Checkpoint</span>
+            <div class="cp-row">
+              <span class="cp-status" id="cp-status-label">Creative v2 active</span>
+              <button type="button" class="tune-action-btn" id="cp-toggle-btn">↩ Revert CP1</button>
+            </div>
+            <p class="tune-note" id="cp-note" style="margin-top:6px;">
+              CP1 is your exact pre-creative snapshot. One click switches back and forth anytime.
+            </p>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Screen Mode</span>
+            <div class="seg-row" data-seg="screenMode">
+              <button type="button" class="seg-btn is-active" data-val="flat">Flat Sharp</button>
+              <button type="button" class="seg-btn" data-val="curved">Curved 3D</button>
+            </div>
+            <p class="tune-note" id="curved-note" hidden>
+              <strong>Compare mode active:</strong> Curved 3D paints the live screen onto a bowed WebGL mesh. Text is slightly softer, GPU usage is higher, and HTML selection works best in <em>Flat Sharp</em>.
+            </p>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Bezel Thickness</span>
+            <div class="tune-slider">
+              <label for="sl-borderDesktopPct">Side Border <span id="val-borderDesktopPct">6.4%</span></label>
+              <input id="sl-borderDesktopPct" type="range" min="3" max="13" step="0.2" data-key="borderDesktopPct" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-borderTopPct">Top / Bottom <span id="val-borderTopPct">7.6%</span></label>
+              <input id="sl-borderTopPct" type="range" min="4" max="14" step="0.2" data-key="borderTopPct" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-borderMobilePx">Phone Border <span id="val-borderMobilePx">16px</span></label>
+              <input id="sl-borderMobilePx" type="range" min="6" max="28" step="1" data-key="borderMobilePx" />
+            </div>
+            <label class="tune-check">
+              <input type="checkbox" id="chk-showKnobs" checked />
+              <span>Show IBM badge &amp; working knobs</span>
+            </label>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Green Phosphor</span>
+            <div class="preset-grid" id="palette-grid"></div>
+            <div class="contrast-readout" id="contrast-readout" aria-live="polite"></div>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Typing Speed (Scroll In &amp; Out)</span>
+            <div class="tune-slider">
+              <label for="sl-typingSpeed-quick">Speed <span id="val-typingSpeed-quick">68 cps</span></label>
+              <input id="sl-typingSpeed-quick" type="range" min="25" max="150" step="1" data-key="typingSpeed" />
+            </div>
+            <div class="speed-preview-box" aria-live="off">
+              <span id="speed-preview-text"></span><span class="speed-cursor" id="speed-cursor" aria-hidden="true">_</span>
+            </div>
+            <p class="tune-note" style="margin-top:6px;">
+              Scroll down to type; scroll back up to delete smoothly. Drag Speed to watch the sample retype live.
+            </p>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Font Pairing</span>
+            <div class="pair-grid" id="pairing-grid"></div>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Portrait Plate</span>
+            <p class="tune-note">The portfolio portrait already has a CRT finish. Choose a photo to try the filters locally. Reset restores the portfolio portrait.</p>
+            <div class="photo-actions">
+              <label class="tune-action-btn" for="photo-file">Try my own photo</label>
+              <input id="photo-file" type="file" accept="image/*" hidden />
+              <button type="button" class="tune-action-btn is-quiet" id="photo-reset">Reset</button>
+            </div>
+            <div class="tune-slider">
+              <label for="sl-photoTint">Duotone Tint <span id="val-photoTint">68%</span></label>
+              <input id="sl-photoTint" type="range" min="0" max="1" step="0.02" data-key="photoTint" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-photoPixelate">Pixel Grid <span id="val-photoPixelate">1</span></label>
+              <input id="sl-photoPixelate" type="range" min="0" max="5" step="1" data-key="photoPixelate" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Layout & Type -->
+        <section class="tune-panel" data-panel="type" hidden>
+          <div class="tune-group">
+            <span class="tune-label">Fonts</span>
+            <div class="tune-field">
+              <label for="sel-displayFamily">Display / Titles</label>
+              <select id="sel-displayFamily" data-key="displayFamily"></select>
+            </div>
+            <div class="tune-field">
+              <label for="sel-bodyFamily">Body / Details</label>
+              <select id="sel-bodyFamily" data-key="bodyFamily"></select>
+            </div>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Per-Role Font Sizes</span>
+            <div class="tune-slider">
+              <label for="sl-nameSize">Name <span id="val-nameSize">64px</span></label>
+              <input id="sl-nameSize" type="range" min="34" max="96" step="1" data-key="nameSize" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-headingSize">Section Titles <span id="val-headingSize">28px</span></label>
+              <input id="sl-headingSize" type="range" min="18" max="44" step="1" data-key="headingSize" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-projectTitleSize">Project Titles <span id="val-projectTitleSize">34px</span></label>
+              <input id="sl-projectTitleSize" type="range" min="20" max="50" step="1" data-key="projectTitleSize" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-skillHeaderSize">Skill Headers <span id="val-skillHeaderSize">22px</span></label>
+              <input id="sl-skillHeaderSize" type="range" min="15" max="32" step="1" data-key="skillHeaderSize" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-bodySize">Body Details <span id="val-bodySize">16px</span></label>
+              <input id="sl-bodySize" type="range" min="13" max="22" step="1" data-key="bodySize" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-metaSize">Meta / Links <span id="val-metaSize">13px</span></label>
+              <input id="sl-metaSize" type="range" min="11" max="17" step="1" data-key="metaSize" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-lineHeight">Line Height <span id="val-lineHeight">1.60</span></label>
+              <input id="sl-lineHeight" type="range" min="1.3" max="1.95" step="0.05" data-key="lineHeight" />
+            </div>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Bidirectional Scroll-Typing</span>
+            <div class="seg-row" data-seg="cursorStyle">
+              <button type="button" class="seg-btn is-active" data-val="_">_</button>
+              <button type="button" class="seg-btn" data-val="█">█</button>
+              <button type="button" class="seg-btn" data-val="|">|</button>
+            </div>
+            <div class="tune-slider">
+              <label for="sl-typingSpeed">Chase Speed <span id="val-typingSpeed">68 cps</span></label>
+              <input id="sl-typingSpeed" type="range" min="25" max="150" step="1" data-key="typingSpeed" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-scrubSpan">Scroll Distance <span id="val-scrubSpan">180px</span></label>
+              <input id="sl-scrubSpan" type="range" min="90" max="320" step="10" data-key="scrubSpan" />
+            </div>
+            <div class="photo-actions">
+              <button type="button" class="tune-action-btn" id="btn-replay-power">Replay power-on</button>
+              <button type="button" class="tune-action-btn is-quiet" id="btn-replay-type">Retype page</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Advanced -->
+        <section class="tune-panel" data-panel="advanced" hidden>
+          <div class="tune-group">
+            <span class="tune-label">Bezel Finish</span>
+            <div class="tune-slider">
+              <label for="sl-bezelWarmth">Cream Warmth <span id="val-bezelWarmth">55%</span></label>
+              <input id="sl-bezelWarmth" type="range" min="0" max="1" step="0.05" data-key="bezelWarmth" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-recessDepth">Cavity Depth <span id="val-recessDepth">28</span></label>
+              <input id="sl-recessDepth" type="range" min="12" max="48" step="1" data-key="recessDepth" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-cornerRadius">Corner Radius <span id="val-cornerRadius">22px</span></label>
+              <input id="sl-cornerRadius" type="range" min="6" max="38" step="1" data-key="cornerRadius" />
+            </div>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Custom Colors</span>
+            <div class="color-row">
+              <label>Screen <input type="color" id="col-bg" data-key="bg" /></label>
+              <label>Bright <input type="color" id="col-bright" data-key="bright" /></label>
+              <label>Dim <input type="color" id="col-dim" data-key="dim" /></label>
+            </div>
+            <div class="tune-slider">
+              <label for="sl-glow">Phosphor Glow <span id="val-glow">35%</span></label>
+              <input id="sl-glow" type="range" min="0" max="1" step="0.05" data-key="glow" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-scanlines">Scanlines <span id="val-scanlines">8%</span></label>
+              <input id="sl-scanlines" type="range" min="0" max="0.22" step="0.01" data-key="scanlines" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-vignette">Outer Vignette <span id="val-vignette">32%</span></label>
+              <input id="sl-vignette" type="range" min="0" max="0.65" step="0.02" data-key="vignette" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-sheen">Glass Sheen <span id="val-sheen">5%</span></label>
+              <input id="sl-sheen" type="range" min="0" max="0.12" step="0.01" data-key="sheen" />
+            </div>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Local Photo Fine-Tune</span>
+            <div class="tune-slider">
+              <label for="sl-photoContrast">Contrast <span id="val-photoContrast">1.06</span></label>
+              <input id="sl-photoContrast" type="range" min="0.75" max="1.5" step="0.02" data-key="photoContrast" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-photoBrightness">Brightness <span id="val-photoBrightness">1.02</span></label>
+              <input id="sl-photoBrightness" type="range" min="0.75" max="1.35" step="0.02" data-key="photoBrightness" />
+            </div>
+            <div class="tune-slider">
+              <label for="sl-photoScanlines">Plate Scanlines <span id="val-photoScanlines">14%</span></label>
+              <input id="sl-photoScanlines" type="range" min="0" max="0.4" step="0.02" data-key="photoScanlines" />
+            </div>
+          </div>
+
+          <div class="tune-group">
+            <span class="tune-label">Preview Viewport &amp; Route</span>
+            <div class="seg-row" data-seg="previewDevice">
+              <button type="button" class="seg-btn is-active" data-val="desktop">Desktop</button>
+              <button type="button" class="seg-btn" data-val="phone">Phone 390px</button>
+            </div>
+            <div class="seg-row" data-seg="previewView" style="margin-top:8px;">
+              <button type="button" class="seg-btn is-active" data-val="home">Home</button>
+              <button type="button" class="seg-btn" data-val="project">Project ↗</button>
+            </div>
+            <p class="tune-note">Phone toggle simulates layout &amp; borders at 390px — real phone GPU/touch scroll must be tested on hardware.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="tune-foot">
+        <button type="button" id="tune-reset" class="tune-action-btn is-quiet">Reset</button>
+        <button type="button" id="tune-replay" class="tune-action-btn" title="Save settings, close tuner, and replay from start">↻ Start</button>
+        <button type="button" id="tune-copy" class="tune-action-btn is-primary">Copy Config</button>
+      </div>
+      <textarea id="tune-export-fallback" readonly hidden aria-label="Config JSON fallback"></textarea>
+    </aside>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

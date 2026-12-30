@@ -1,0 +1,333 @@
+/* 6 clean tabs in 2 rows of 3 — zero cramped/truncated labels */
+.tune-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.tune-tab {
+  padding: 8px 4px;
+  font-size: 10.5px;
+}
+
+/* Elements tab controls */
+.el-head-row, .el-pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.el-mode-btn {
+  padding: 5px 10px;
+  border-radius: 3px;
+  border: 1px solid #8a8171;
+  background: #f5f2eb;
+  color: #23201b;
+  font: 600 10.5px "IBM Plex Mono", monospace;
+  cursor: pointer;
+}
+.el-mode-btn[aria-pressed="true"] {
+  background: #17271c;
+  border-color: #17271c;
+  color: #a8f0bc;
+}
+.el-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.el-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 4px 6px;
+  border: 1px solid #b5ad9d;
+  border-radius: 4px;
+  background: #f5f2eb;
+  color: #24211b;
+  font: 500 10.5px "IBM Plex Mono", monospace;
+  cursor: pointer;
+  text-align: center;
+}
+.el-card:hover { border-color: #2c6d42; }
+.el-card[aria-pressed="true"] {
+  background: #17271c;
+  border-color: #17271c;
+  color: #c2ffd2;
+}
+.el-card canvas {
+  width: 100%;
+  height: 48px;
+  display: block;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-radius: 2px;
+  background: radial-gradient(color-mix(in srgb, var(--crt-bright) 14%, var(--crt-bg)), var(--crt-bg));
+}
+.el-select {
+  width: 100%;
+  padding: 6px 8px;
+  font: 500 11px "IBM Plex Mono", monospace;
+  background: #f5f2eb;
+  border: 1px solid #b5ad9d;
+  border-radius: 3px;
+  color: #23201b;
+}
+.el-placed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.el-empty {
+  margin: 0;
+  font-size: 10.5px;
+  color: #5d5547;
+  line-height: 1.45;
+}
+.el-placed-row {
+  padding: 6px 8px;
+  border: 1px solid #c6bfb0;
+  border-radius: 3px;
+  background: #f5f2eb;
+}
+.el-placed-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.el-placed-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+.el-placed-btns button {
+  padding: 2px 6px;
+  font: 600 10px "IBM Plex Mono", monospace;
+  border: 1px solid #9f9686;
+  background: #e9e4d9;
+  color: #23201b;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.el-mini-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: #4f483b;
+}
+.el-mini-slider input {
+  flex: 1;
+  accent-color: #2c6d42;
+}
+
+/* On-screen Edit Layout outlines & corner resize grips */
+.studio-resize-grip {
+  display: none;
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: nwse-resize;
+  touch-action: none;
+  z-index: 6;
+}
+.studio-resize-grip::before {
+  content: "";
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--crt-bright);
+  border-bottom: 2px solid var(--crt-bright);
+  opacity: 0.72;
+}
+/* Avoid double-corner bracket artifact inside portrait-wrap's own .crop-br tick! */
+.portrait-wrap > .studio-resize-grip {
+  right: -2px;
+  bottom: -2px;
+}
+.portrait-wrap > .studio-resize-grip::before {
+  width: 6px;
+  height: 6px;
+  right: 4px;
+  bottom: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--crt-bright);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.portrait-wrap:hover > .studio-resize-grip::before,
+.portrait-wrap > .studio-resize-grip:focus-visible::before {
+  opacity: 0.85;
+}
+#app-stage[data-editing="true"]:not([data-checkpoint="cp1"]):not([data-screen-mode="curved"]):not([data-cp2-plain="true"]) [data-resize-id] > .studio-resize-grip,
+#app-stage[data-editing="true"]:not([data-checkpoint="cp1"]):not([data-screen-mode="curved"]):not([data-cp2-plain="true"]) .studio-widget > .studio-resize-grip {
+  display: block;
+}
+#app-stage[data-editing="true"] .portrait-wrap:hover,
+#app-stage[data-editing="true"] .project-card:hover,
+#app-stage[data-editing="true"] .contact-box:hover {
+  outline: 1px dashed rgba(var(--crt-bright-rgb), 0.55);
+  outline-offset: 2px;
+}
+.studio-size-badge {
+  position: absolute;
+  right: 22px;
+  bottom: 4px;
+  padding: 2px 6px;
+  font: 600 10px "IBM Plex Mono", monospace;
+  background: var(--crt-bright);
+  color: var(--crt-bg);
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* Placed movable/resizable elements */
+.studio-widget {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+  user-select: none;
+}
+.studio-widget.is-fixed {
+  z-index: 4;
+}
+.studio-widget-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--crt-bright);
+  cursor: pointer;
+}
+#app-stage[data-editing="true"] .studio-widget {
+  outline: 1px dashed rgba(var(--crt-bright-rgb), 0.45);
+  cursor: grab;
+}
+#app-stage[data-editing="true"] .studio-widget:active {
+  cursor: grabbing;
+}
+.studio-widget-body canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.studio-widget-bar {
+  display: none;
+  position: absolute;
+  top: -22px;
+  right: 0;
+  gap: 3px;
+  z-index: 7;
+}
+#app-stage[data-editing="true"] .studio-widget:hover .studio-widget-bar,
+#app-stage[data-editing="true"] .studio-widget:focus-within .studio-widget-bar {
+  display: inline-flex;
+}
+.studio-widget-bar button {
+  padding: 2px 5px;
+  font: 600 9.5px "IBM Plex Mono", monospace;
+  background: var(--crt-bg);
+  color: var(--crt-bright);
+  border: 1px solid var(--crt-bright);
+  cursor: pointer;
+}
+.studio-widget-bar button:hover {
+  background: var(--crt-bright);
+  color: var(--crt-bg);
+}
+
+/* Keep racing character & speech bubble reachable above dropped widgets while editing or tapping */
+#companion {
+  z-index: 6 !important;
+}
+#companion-speech {
+  z-index: 7 !important;
+}
+/* Draggable companion hint & touch-drag fix while editing */
+#app-stage[data-editing="true"]:not([data-checkpoint="cp1"]):not([data-screen-mode="curved"]):not([data-cp2-plain="true"]) #companion {
+  cursor: grab;
+  touch-action: none;
+  outline: 1px dashed rgba(var(--crt-bright-rgb), 0.5);
+  outline-offset: 2px;
+}
+#app-stage[data-editing="true"] #companion:active {
+  cursor: grabbing;
+}
+.project-card.studio-narrow, .contact-box.studio-narrow {
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.project-card.studio-narrow .project-card-title {
+  margin-right: 0;
+}
+.project-card.studio-narrow .project-card-meta {
+  min-height: 46px;
+}
+.contact-box.studio-narrow:has(.contact-globe) {
+  display: block;
+}
+.contact-box.studio-narrow .contact-globe { width: min(100%, 150px); }
+.contact-box.studio-narrow .contact-link-key { min-width: 0; }
+.contact-box.studio-narrow .crt-btn { padding-inline: 5px; }
+.contact-box.studio-narrow .contact-email { font-size: min(var(--sz-email), 24px); }
+
+/* Touch-friendly controls, 16px selects (no iOS zoom), >=44px grip/tile hit areas */
+@media (pointer: coarse), (max-width: 900px) {
+  .el-select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .el-mode-btn {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  .el-card {
+    min-height: 64px;
+  }
+  .el-placed-btns button {
+    min-width: 44px;
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+  /* Invisible >=44x44px hit expanders with zero visual blowup */
+  .studio-resize-grip::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+  }
+  [data-editing="true"] .interest-tile i::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+  /* Persistent subtle controls while editing on touch (no hover needed) */
+  #app-stage[data-editing="true"] .studio-widget-bar {
+    display: inline-flex;
+    top: -36px;
+  }
+  #app-stage[data-editing="true"] .studio-widget-bar button {
+    min-width: 36px;
+    min-height: 32px;
+    padding: 4px 8px;
+  }
+  #app-stage[data-editing="true"] .portrait-wrap > .studio-resize-grip::before {
+    opacity: 0.85;
+  }
+  #app-stage[data-editing="true"] .portrait-wrap,
+  #app-stage[data-editing="true"] .project-card,
+  #app-stage[data-editing="true"] .contact-box {
+    outline: 1px dashed rgba(var(--crt-bright-rgb), 0.45);
+    outline-offset: 2px;
+  }
+}
