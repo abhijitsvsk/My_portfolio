@@ -41,6 +41,7 @@ python3 -X utf8 tests/verify_placement.py --quiet
 python3 -X utf8 tests/verify_public.py --quiet
 python3 -X utf8 tests/verify_startup.py --quiet
 python3 -X utf8 tests/verify_typing.py --quiet
+python3 -X utf8 tests/verify_typing_coverage.py --quiet
 ```
 
 ## Notes

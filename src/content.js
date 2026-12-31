@@ -19,7 +19,7 @@ export const profile=`
 export const archive=`<div class="archive" data-protect>
   ${label('PROJECT ARCHIVE')}
   ${ARCHIVE.map(p=>`<details><summary><span data-type="heading">${p.title}</span><small data-type="body">${p.file}</small></summary>
-    <p>${p.summary}</p><p class="tech-line">${p.stack.map(s=>`<span>${s}</span>`).join(' ')}</p><a href="${p.href}" target="_blank" rel="noopener noreferrer">View source ↗</a>
+    <p data-type="copy">${p.summary}</p><p class="tech-line">${p.stack.map(s=>`<span data-type="copy">${s}</span>`).join(' ')}</p><a href="${p.href}" target="_blank" rel="noopener noreferrer"><span data-type="copy">View source ↗</span></a>
   </details>`).join('')}</div>`;
 
 const evidence=skill=>[...PROJECTS,...ARCHIVE].filter(p=>p.stack.includes(skill));
@@ -30,10 +30,17 @@ export const processBlock=`<div class="how-build" data-protect>
   ${label('HOW I BUILD')}<ol>${bio.process.map(step=>`<li><span data-type="body">${step}</span></li>`).join('')}</ol></div>`;
 export const consoleBlock=`<div class="end-roll" data-protect>
   <button class="crt-btn" id="console-toggle" aria-label="Terminal" aria-expanded="false">&gt;_ [ / ]</button>
-  <span class="credit" aria-live="polite">END OF TRANSMISSION<span class="term-cursor" aria-hidden="true"></span></span>
+  <span class="credit" aria-live="polite"><span data-type="copy">END OF TRANSMISSION</span><span class="term-cursor" aria-hidden="true"></span></span>
   <form hidden class="prompt"><label>&gt; <input aria-label="Command" autocomplete="off" placeholder="help" maxlength="24"></label>
     <button class="crt-btn">Run</button><output aria-live="polite"></output></form>
   </div>`;
+
+function typedText(text){
+  const el=document.createElement('span');
+  el.dataset.type='copy';
+  el.textContent=text;
+  return el;
+}
 
 let played=false;
 export function mountContent(view, openProject) {
@@ -60,7 +67,7 @@ export function mountContent(view, openProject) {
     output.replaceChildren('→ ');
     matches.forEach((project,i)=>{
       const link=document.createElement('a');
-      link.textContent=project.title;
+      link.append(typedText(project.title));
       link.href=project.slug?'#project/'+project.slug:project.href;
       if(project.slug){
         link.onclick=e=>{
@@ -83,9 +90,8 @@ export function mountContent(view, openProject) {
   const hintCommands=['help','whoami','projects','contact','fact','credits','exit'];
   function showHint(cmds=hintCommands){
     output.replaceChildren(...cmds.map(cmd=>{
-      const s=document.createElement('span');
+      const s=typedText(cmd);
       s.className='cmd-opt';
-      s.textContent=cmd;
       return s;
     }));
   }
@@ -122,10 +128,10 @@ export function mountContent(view, openProject) {
     }else if(command==='exit') terminal(false);
     else if(command==='fact'){
       const [,,fact,pose]=INTERESTS[Math.floor(Math.random()*INTERESTS.length)];
-      output.textContent=fact;react(pose);
-    }else if(command==='credits')output.textContent='Written, built and debugged by Abhijit S. · Kerala, India';
+      output.replaceChildren(typedText(fact));react(pose);
+    }else if(command==='credits')output.replaceChildren(typedText('Written, built and debugged by Abhijit S. · Kerala, India'));
     else if(command==='help')showHint(['whoami','projects','contact','fact','credits','exit']);
-    else output.textContent='Unknown command. Try help.';
+    else output.replaceChildren(typedText('Unknown command. Try help.'));
     if(!form.hidden) form.scrollIntoView({block:'nearest'});
   };
   let timer;
@@ -139,7 +145,7 @@ export function mountContent(view, openProject) {
       react('film','You’re still here?');
       timer=setTimeout(()=>{
         react('film','I knew you’d stay for\nthe post-credits scene.');
-        credit.textContent='ABHIJIT S. WILL RETURN IN THE NEXT COMMIT_';
+        credit.replaceChildren(typedText('ABHIJIT S. WILL RETURN IN THE NEXT COMMIT_'));
       },3200);
     },6000);
   }

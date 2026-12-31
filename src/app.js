@@ -436,7 +436,7 @@ function renderView({ playPower = false, skipTyping = false } = {}) {
       <article class="detail-view" data-section="detail">
         <div class="detail-topbar">
           <button type="button" class="crt-btn" id="btn-back">${SVG_ARROW_LEFT}<span>BACK</span></button>
-          <span class="detail-meta-id">${proj.code} / ${proj.file} / ${proj.year}</span>
+          <span class="detail-meta-id" data-type="copy">${proj.code} / ${proj.file} / ${proj.year}</span>
         </div>
         <h1 class="detail-title" data-type="heading">${proj.title}</h1>
         <p class="project-hook" data-type="body" data-protect>${proj.hook}</p>
@@ -447,7 +447,7 @@ function renderView({ playPower = false, skipTyping = false } = {}) {
             <canvas id="project-proof-canvas" role="img" width="640" height="${proofH}" aria-label="${proj.diagramAlt}"></canvas>
           </div>
           <div class="proof-bar">
-            <span>${proj.shotLabel}</span>
+            <span data-type="copy">${proj.shotLabel}</span>
             <div class="proof-actions">
               ${sourceLinksHtml}
               <button type="button" class="crt-btn proof-toggle" id="btn-color-peek" data-mode="phosphor">FULL COLOR</button>
@@ -534,9 +534,9 @@ function renderView({ playPower = false, skipTyping = false } = {}) {
         >${SVG_ARROW_NE}</a>
         <div class="project-card-meta">
           ${isCreative ? (SHOT_ICONS[p.shotKind] || '') : ''}
-          <span>${p.code}</span>
-          <span>${p.file}</span>
-          <span>${p.year}</span>
+          <span data-type="copy">${p.code}</span>
+          <span class="file-name" data-type="copy">${p.file}</span>
+          <span data-type="copy">${p.year}</span>
         </div>
         <h3 class="project-card-title" data-type="heading">${p.title}</h3>
         <p class="project-hook" data-type="body">${p.hook}</p>
@@ -557,7 +557,7 @@ function renderView({ playPower = false, skipTyping = false } = {}) {
     const linkRows = PROFILE.links.map((lk) => `
       <div class="contact-link-row">
         <a href="${lk.href}" ${lk.id==='phone' ? '' : 'target="_blank" rel="noopener noreferrer"'}>
-          <span class="contact-link-key">${icon(lk.id)}${lk.label}</span>
+          <span class="contact-link-key">${icon(lk.id)}<span data-type="copy">${lk.label}</span></span>
           <span class="contact-value" data-type="attr">${lk.value}</span>
         </a>
       </div>
@@ -567,7 +567,7 @@ function renderView({ playPower = false, skipTyping = false } = {}) {
       <section class="hero-plate ${playPower && !reducedMotion.matches ? 'is-entering' : ''}" id="hero-plate" aria-label="Opening">
         <div class="hero-name-col">
           <h1 class="hero-name">
-            <span class="hero-name-line is-single">${PROFILE.nameLine1} ${PROFILE.nameLine2}<span class="term-cursor" data-style="${safeCursorStyle()}" aria-hidden="true"></span></span>
+            <span class="hero-name-line is-single"><span data-type="copy">${PROFILE.nameLine1} ${PROFILE.nameLine2}</span><span class="term-cursor" data-style="${safeCursorStyle()}" aria-hidden="true"></span></span>
           </h1>
         </div>
         <div class="portrait-wrap">
@@ -613,7 +613,7 @@ function renderView({ playPower = false, skipTyping = false } = {}) {
           <div class="contact-links">${linkRows}</div>
           <p class="contact-closing" data-type="body">${PROFILE.contactClosing}</p>
           <div class="contact-foot">
-            <span data-protect>${icon("pin")} ${PROFILE.statusLine}<span class="term-cursor" data-style="${safeCursorStyle()}" aria-hidden="true" style="margin-left:8px;"></span></span>
+            <span data-protect>${icon("pin")} <span data-type="copy">${PROFILE.statusLine}</span><span class="term-cursor" data-style="${safeCursorStyle()}" aria-hidden="true" style="margin-left:8px;"></span></span>
             <button type="button" class="crt-btn" id="btn-top">↑ TOP</button>
           </div>
         </div>
@@ -652,7 +652,7 @@ function renderView({ playPower = false, skipTyping = false } = {}) {
 
   opening?.mount(state.cfg.checkpoint,playPower);
   if (state.route.view !== 'project') disposeContent = mountContent(crtViewport, openProject);
-  typing.mount(crtContent);
+  typing.mount(crtContent, playPower ? crtPowerline : null);
   if (skipTyping) typing.revealAll();
   syncAllLayouts();
   scheduleCurvedPaint();

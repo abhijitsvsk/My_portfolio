@@ -298,6 +298,7 @@ export function createOpening(refresh, previewMode, mode) {
       const el = document.createElement(tag);
       el.className = cls;
       el.dataset.extra = '';
+      if (cls === 'opening-role' || cls === 'opening-line') el.dataset.type = 'copy';
       el.textContent = text;
       where.append(el);
       return el;
@@ -306,10 +307,17 @@ export function createOpening(refresh, previewMode, mode) {
       add(col,'div','opening-role',PROFILE.role);
       const focus=add(col,'div','opening-focus');
       const [first,...others]=PROFILE.focus.split(' · ');
-      focus.append(first);
+      const lead=document.createElement('span');
+      lead.dataset.type='copy';
+      lead.textContent=first;
+      focus.append(lead);
       if (others.length) {
         const rest=document.createElement('span');
-        rest.textContent=others.join(' · ');
+        rest.className='focus-rest';
+        const words=document.createElement('span');
+        words.dataset.type='copy';
+        words.textContent=others.join(' · ');
+        rest.append(words);
         focus.append(' ',rest);
       }
     }

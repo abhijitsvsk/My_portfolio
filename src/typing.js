@@ -25,14 +25,17 @@ export class TypingController {
     });
   }
 
-  mount(container) {
+  mount(container, powerOverlay = null) {
     this.cancelTimers();
+    this.powerOverlay = powerOverlay;
+    this.copyObserver?.disconnect();
+    this._boundContainer?.removeEventListener('toggle', this.onToggle, true);
     this.items = [];
     this.isSettled = false;
     this.lastScrollDir = 0;
     this.lastScrollTop = this.scrollEl.scrollTop;
 
-    const nodes = container.querySelectorAll('[data-type]');
+    const nodes = container.querySelectorAll('[data-type]:not([data-type="copy"])');
     nodes.forEach((el) => {
       const mode = el.getAttribute('data-type'); // 'heading' | 'body' | 'attr' | 'box'
       if (mode === 'box') {
@@ -124,6 +127,29 @@ export class TypingController {
     };
     container.addEventListener('focusin', this._focusBound);
 
+    // Watch only content that can be replaced after mounting. Watching the
+    // typing overlays themselves would retrigger this on every character.
+    this.copyObserver = new MutationObserver(() => this._syncCopies(container));
+    for (const host of container.querySelectorAll('.hero-name-col,.interest-output,.evidence,.prompt output,.credit')) {
+      this.copyObserver.observe(host, {childList:true});
+    }
+    this.onToggle = () => this.evaluate();
+    container.addEventListener('toggle', this.onToggle, true);
+    this._syncCopies(container);
+  }
+
+  _syncCopies(container) {
+    const previous = new Map(this.items.map(item => [item.el, item]));
+    this.items = Array.from(container.querySelectorAll('[data-type]'), el => {
+      const old = previous.get(el);
+      if (el.dataset.type !== 'copy' || old?.full === el.textContent) return old;
+      // Use a generated visual layer so links, live regions and inline labels
+      // always retain their original text and accessible names.
+      const full = el.textContent;
+      const item = {el, mode:'attr', full, total:full.length, pinned:false};
+      this._applyInstant(item, this.reduced ? full.length : 0);
+      return item;
+    }).filter(Boolean);
     this.evaluate();
   }
 
@@ -172,6 +198,7 @@ export class TypingController {
     const r = item.el.getBoundingClientRect();
     const topRel = r.top - vpTop;
     item.visible = r.height > 0 && r.bottom > vpTop && topRel < vpH;
+    if (!r.height && item.mode !== 'box') return 0;
     if (atBottom) return item.mode === 'box' ? true : item.total;
 
     // Release keyboard pin once the user scrolls this block fully back below the fold.
@@ -284,6 +311,15 @@ export class TypingController {
 
   _step(now) {
     this.rafId = null;
+    // Follow the actual power animation, including an early skip.
+    if (this.powerOverlay) {
+      if (Number(getComputedStyle(this.powerOverlay).opacity) > 0.6) {
+        this.lastTick = now;
+        this.rafId = requestAnimationFrame(t => this._step(t));
+        return;
+      }
+      this.powerOverlay = null;
+    }
     const dt = Math.min(0.08, Math.max(0.001, (now - this.lastTick) / 1000));
     this.lastTick = now;
 

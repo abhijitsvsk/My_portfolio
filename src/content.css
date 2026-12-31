@@ -1,10 +1,10 @@
 /* The page uses the monitor's type, phosphor and contrast controls. */
 #hero-plate .opening-line {white-space:pre-line;line-height:1.45}
 .opening-focus {margin-top:.35em;font-size:clamp(12px,1.1cqw,16px);color:var(--crt-bright)}
-.opening-focus span::before {content:'· '}
+.opening-focus .focus-rest::before {content:'· '}
 @container (max-width: 330px) {
-  .opening-focus span {display:block}
-  .opening-focus span::before {content:none}
+  .opening-focus .focus-rest {display:block}
+  .opening-focus .focus-rest::before {content:none}
 }
 .chapter-label,.achievement h3 {
   width:fit-content;max-width:100%;margin:2em 0 .85em;

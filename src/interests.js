@@ -38,8 +38,8 @@ export function addInterestControls(panel) {
 
 export const tiles=`<div class="interest-board" data-protect>
   ${INTERESTS.map(([id,name],i)=>`<button type="button" class="interest-tile" aria-pressed="false" data-interest="${i}">
-    ${icon(id)}<span>${name}</span><i aria-hidden="true"></i></button>`).join('')}
-  </div><p class="interest-output" data-protect aria-live="polite">Pick an icon to see what keeps me up late.</p>`;
+    ${icon(id)}<span data-type="copy">${name}</span><i aria-hidden="true"></i></button>`).join('')}
+  </div><p class="interest-output" data-type="copy" data-protect aria-live="polite">Pick an icon to see what keeps me up late.</p>`;
 
 // Horizontal positions use a 600-unit board. Keep row heights in CSS pixels
 // so zoom and narrow preview changes don't shrink text or touch targets.

@@ -625,6 +625,24 @@ html, body {
   white-space: pre-wrap;
   overflow-wrap: inherit;
 }
+/* Preserve the actual text for selection and assistive technology. */
+[data-type="copy"] {
+  position: relative;
+}
+span[data-type="copy"] { display:inline-block; max-width:100%; }
+.hero-name-line [data-typed]:not(.is-typed) + .term-cursor { visibility:hidden; }
+[data-type="copy"][data-typed]:not(.is-typed) {
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+[data-type="copy"][data-typed]:not(.is-typed)::before {
+  content: attr(data-typed);
+  content: attr(data-typed) / "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-text-fill-color: currentColor;
+}
 /* Text-preserving inline typing (keeps exact textContent on contact links/phone) */
 .type-attr {
   position: relative;
