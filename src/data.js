@@ -69,6 +69,7 @@ export const PROJECTS = [
     outcome:'The project supports Android, Windows and Fedora. The diagram shows the transfer path. It makes no speed claim.',
     next:'I’d test longer transfers across sleep, wake and changing Wi-Fi conditions on more physical devices.',
     shotLabel:'TRANSFER PATH · ILLUSTRATION',shotAccent:'#3BA3D0',shotKind:'transfer',
+    diagramAlt:'A Windows or Fedora laptop exchanges files and notes directly with an Android phone over local Wi-Fi using QUIC.',
     links:[{label:'SOURCE',href:github+'/Super_send'}]
   },
   {
@@ -83,6 +84,7 @@ export const PROJECTS = [
     outcome:'I tested the workflows on 200 synthetic cases in Razorpay Test Mode. This evaluation measured prototype behavior, with no live payment outcomes.',
     next:'I’d replay out-of-order events and compare the decisions for each payment across policy revisions.',
     shotLabel:'POLICY TRACE · ILLUSTRATION',shotAccent:'#D98E36',shotKind:'policy',
+    diagramAlt:'Sample payment checks. The rules approve one retry, block another and flag a third for review. A wait recommendation passes.',
     links:[{label:'SOURCE',href:github+'/Recoverr-ai-pipeline'}]
   },
   {
@@ -97,6 +99,7 @@ export const PROJECTS = [
     outcome:'I measured 2.97 ms p95 latency over 8,000 single-threaded CPU runs. These figures describe that evaluation, and can vary by version and hardware.',
     next:'I’d keep those four prompts as regression cases and test whether changing the threshold also hides useful matches.',
     shotLabel:'ROUTER · EVALUATION SNAPSHOT',shotAccent:'#9A6BE0',shotKind:'eval',
+    diagramAlt:'150 prompts tested. The router correctly skipped 71 of 75 no-skill cases. The 95th percentile latency was 2.97 milliseconds over 8,000 CPU runs.',
     links:[{label:'SOURCE',href:github+'/The-commandment'}]
   }
 ];

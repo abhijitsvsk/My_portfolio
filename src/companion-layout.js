@@ -170,8 +170,7 @@ export function measure(view,cfg,pin) {
         span(w-edge);
       }
     }
-    // Enforce readable minimum >=36px on compact phone screens (<520px) so the
-    // racer never collapses into a tiny speck inside narrow card gutters.
+    // Prefer the full-sized companion. Only shrink into a gutter as a last resort.
     const sizes=compact
       ? new Set([size,Math.floor(size*.86),42,36])
       : new Set([size,Math.floor(size*.82),Math.floor(size*.65),36,28,22,18,16,14,12]);
@@ -194,9 +193,14 @@ export function measure(view,cfg,pin) {
       if(best?.cost<5)break;
     }
     if(!best && compact && !speech.length){
-      // No clean >=36px gutter exists (e.g. tall card filling the phone glass):
-      // park neatly at bottom-right at readable 36px, marked parked so companion.js fades gently.
-      return {x:Math.max(6,w-36-10),y:Math.max(6,h-36-10),s:36,cost:9999,parked:true};
+      // Even a translucent sprite must not cover text, dividers or tap targets.
+      for (const s of [32,28,24,20,16,14,12]) {
+        fit(s,0,0,null,0,0,s,s,0);
+        if (best) {
+          best.parked = true;
+          break;
+        }
+      }
     }
     return best;
   }

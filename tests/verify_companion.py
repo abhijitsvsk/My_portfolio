@@ -117,7 +117,7 @@ with sync_playwright() as pw:
         assert buddy.get_attribute('data-place')=='contact'
     for w,h in [(320,568),(390,844)]:
         p.set_viewport_size(dict(width=w,height=h))
-        p.goto(url,wait_until='networkidle')
+        p.goto(url+'?dev=1',wait_until='networkidle')
         buddy.wait_for()
         safe()
         p.click('.opening-nav button:last-child')

@@ -147,6 +147,9 @@
 #companion-speech span:first-child {display:block; visibility:hidden;}
 #companion-speech span+span {position:absolute; inset:8px 11px;}
 @container monitor (max-width:520px) {
+  /* At chapter landings give the racer a clear row above the heading. */
+  #crt-clip:has(#companion) .crt-section {padding-top:max(54px,6cqh);}
+  #crt-clip:has(#companion) .detail-topbar {margin-bottom:52px;}
   #companion-speech {padding:4px 7px; line-height:1.25;}
   #companion-speech span+span {inset:4px 7px;}
 }
@@ -205,10 +208,15 @@
     padding-block:34px 50px;
   }
   #app-stage[data-checkpoint="creative"] [data-look="companion"] .portrait-wrap {
-    width:min(52cqw,calc(var(--ap-h) * .29),212px);
+    width:min(55cqw,calc(var(--ap-h) * .305),224px);
   }
   .opening-bar { top:10px; }
   .opening-nav { bottom:2px; }
+}
+@container monitor (max-width:480px) and (min-height:720px) {
+  #app-stage[data-checkpoint="creative"] #hero-plate[data-look="companion"] {
+    padding-block-end:clamp(58px,calc(50cqh - 300px),124px);
+  }
 }
 @container monitor (max-height:620px) and (max-width:820px) {
   #app-stage[data-checkpoint="creative"] [data-look="companion"] .portrait-wrap {width:min(40cqw,calc(var(--ap-h) * .225));}

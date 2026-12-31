@@ -15,8 +15,9 @@ import {
   snapPixelSize,
 } from './config.js';
 import { PROFILE, PROJECTS } from './data.js';
-import { drawProjectProof, initPhoto, isCustomPhotoLoaded, loadLocalPhoto, loadPortfolioPortrait, renderProcessedPhoto, resetPhoto } from './photo.js';
-import { Bezel3D, computeMonitorLayout } from './bezel3d.js';
+import { drawProjectProof, isCustomPhotoLoaded, loadLocalPhoto, loadPortfolioPortrait, renderProcessedPhoto, resetPhoto } from './photo.js';
+import { computeMonitorLayout } from './monitor-layout.js';
+import { createOpening } from './opening.js';
 import { Screen2DRenderer } from './screen2d.js';
 import { TypingController } from './typing.js';
 
@@ -302,7 +303,8 @@ const state = {
 state.cfg.previewView = state.route.view;
 let lastPhoneGuard = isPhoneScreenGuard();
 
-let photoCanvas = initPhoto();
+let photoCanvas = null;
+let portraitPending = true;
 let portraitEl = null;
 let proofCanvasEl = null;
 let screen2D = new Screen2DRenderer();
@@ -442,7 +444,7 @@ function renderView({ playPower = false, skipTyping = false } = {}) {
 
         <div class="proof-wrap">
           <div class="proof-stage" id="proof-stage">
-            <canvas id="project-proof-canvas" width="640" height="${proofH}" aria-label="${proj.title} illustrative diagram"></canvas>
+            <canvas id="project-proof-canvas" role="img" width="640" height="${proofH}" aria-label="${proj.diagramAlt}"></canvas>
           </div>
           <div class="proof-bar">
             <span>${proj.shotLabel}</span>
@@ -659,11 +661,13 @@ function renderView({ playPower = false, skipTyping = false } = {}) {
 }
 
 function syncPortrait() {
-  photoCanvas = renderProcessedPhoto(state.cfg);
   const custom = isCustomPhotoLoaded();
   document.querySelectorAll('input[data-key^="photo"]').forEach(input => {
     input.disabled = !custom;
   });
+  // A pending photograph needs no placeholder processing or duplicate canvas paint.
+  if (portraitPending && !custom) return;
+  photoCanvas = renderProcessedPhoto(state.cfg);
   if (!portraitEl) return;
   portraitEl.setAttribute('aria-label', custom ? 'Local portrait preview' :
     photoCanvas instanceof HTMLImageElement ? 'Portrait of Abhijit S.' : 'Portrait silhouette');
@@ -814,6 +818,13 @@ function syncAllLayouts() {
     currentLayout = computeMonitorLayout(vw, vh, state.cfg);
     gpuStatusEl.textContent = isDev ? 'CSS fallback (WebGL unavailable)' : 'Compact CSS bezel';
     gpuStatusEl.title = 'WebGL unavailable — using CSS bezel';
+  }
+
+  if (!bezelRequested && !currentLayout.isPhone) {
+    upgradeFrame().catch(() => {
+      monitorWrap.classList.add('is-fallback');
+      gpuStatusEl.textContent = 'CSS bezel';
+    });
   }
 
   const ap = currentLayout.aperture;
@@ -1398,8 +1409,13 @@ function onDprChange() {
 }
 
 // --- Boot ---
-async function boot() {
-  const portraitReady = loadPortfolioPortrait();
+// Compact screens use HTML controls and the CSS frame. Keep the GPU bundle
+// out of their loading path, including when a phone starts sideways.
+let bezelRequested = false;
+async function upgradeFrame() {
+  if (bezelRequested || currentLayout?.isPhone) return;
+  bezelRequested = true;
+  const { Bezel3D } = await import('./bezel3d.js');
   bezel = new Bezel3D(
     bezelCanvas,
     () => {
@@ -1415,9 +1431,17 @@ async function boot() {
     },
   );
 
-  buildTunerCards();
+  if (bezel.ok) {
+    monitorWrap.classList.remove('is-fallback');
+    syncAllLayouts();
+    scheduleCurvedPaint();
+  }
+}
+
+async function boot() {
+  const portraitReady = loadPortfolioPortrait();
+  if (showTuner) buildTunerCards();
   {
-    const { createOpening } = await import('./opening.js');
     if (previewOpening) state.cfg.screenMode = 'flat';
     opening = createOpening(() => {
       if (state.cfg.checkpoint === 'cp1') switchCheckpoint('creative');
@@ -1434,7 +1458,7 @@ async function boot() {
       }
     },previewOpening,state.cfg.screenMode);
   }
-  wireTuner();
+  if (showTuner) wireTuner();
   syncTunerControls();
   applyCssVars();
   if (previewOpening) {
@@ -1444,8 +1468,9 @@ async function boot() {
 
   // Render immediately with fallbacks, then refresh cleanly once self-hosted fonts finish loading
   renderView({ playPower: true });
-  portraitReady.then(loaded => {
-    if (loaded && !isCustomPhotoLoaded()) {
+  portraitReady.then(() => {
+    portraitPending = false;
+    if (!isCustomPhotoLoaded()) {
       syncPortrait();
       scheduleCurvedPaint();
     }

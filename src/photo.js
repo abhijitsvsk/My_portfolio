@@ -168,7 +168,7 @@ export function resetPhoto() {
 
 export function renderProcessedPhoto(cfg) {
   if (portfolioPortrait && !hasCustomPhoto) return portfolioPortrait;
-  if (!sourceCanvas) initPhoto();
+  if (!sourceCanvas || !processedCanvas) initPhoto();
   const sw = sourceCanvas.width;
   const sh = sourceCanvas.height;
 

@@ -117,7 +117,7 @@
     --ap-y: 16px;
     --ap-w: calc(100vw - var(--sal) - var(--sar) - 32px);
     --ap-h: calc(var(--vvh) - var(--sat) - var(--sab) - 76px);
-    --ap-r: 18px;
+    --ap-r: 22px;
   }
 }
 @media (max-height: 419px) {
@@ -126,7 +126,7 @@
     --ap-y: 10px;
     --ap-w: calc(100vw - var(--sal) - var(--sar) - 20px);
     --ap-h: calc(var(--vvh) - var(--sat) - var(--sab) - 64px);
-    --ap-r: 14px;
+    --ap-r: 22px;
   }
 }
 
@@ -211,7 +211,7 @@ html, body {
   z-index: 1;
 }
 
-/* CSS fallback strictly when WebGL fails or loses context */
+/* Lightweight phone frame, also shown while desktop WebGL starts or is unavailable. */
 #fallback-bezel {
   display: none;
   position: absolute;

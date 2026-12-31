@@ -27,7 +27,7 @@ def check(browser,url):
         page=browser.new_page(viewport=dict(width=w,height=h))
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.set_default_timeout(7500)
-        page.goto(url,wait_until='networkidle')
+        page.goto(url+'?dev=1',wait_until='networkidle')
         page.wait_for_selector('#companion')
         return page
     p=new(1440,900)

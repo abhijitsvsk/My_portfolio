@@ -197,13 +197,18 @@ export function createOpening(refresh, previewMode, mode) {
     const st = getComputedStyle(document.documentElement);
     return ['--crt-bg', '--crt-dim', '--crt-bright', '--crt-accent'].map((p) => st.getPropertyValue(p).trim()).join('|');
   };
-  paintAllThumbs();
-  let lastThumbPal = palKey();
-  const thumbPalObs = new MutationObserver(() => {
-    const k = palKey();
-    if (k !== lastThumbPal) { lastThumbPal = k; paintAllThumbs(); }
-  });
-  thumbPalObs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+  // These seven animated previews are only useful inside the Opening tab.
+  if ($('#app-stage').dataset.tuner) {
+    let lastThumbPal;
+    const updateThumbs = () => {
+      if (!panel.getClientRects().length) return;
+      const k = palKey();
+      if (k !== lastThumbPal) { lastThumbPal = k; paintAllThumbs(); }
+    };
+    new ResizeObserver(updateThumbs).observe(panel);
+    new MutationObserver(updateThumbs).observe(document.documentElement,
+      { attributes: true, attributeFilter: ['style'] });
+  }
   $('#show-contact').onclick = () => {
     if (!$('.contact-globe')) change();
     if (isCompactSheet()) $('#tune-close').click();
@@ -299,7 +304,14 @@ export function createOpening(refresh, previewMode, mode) {
     }
     if (options.role) {
       add(col,'div','opening-role',PROFILE.role);
-      add(col,'div','opening-focus',PROFILE.focus);
+      const focus=add(col,'div','opening-focus');
+      const [first,...others]=PROFILE.focus.split(' · ');
+      focus.append(first);
+      if (others.length) {
+        const rest=document.createElement('span');
+        rest.textContent=others.join(' · ');
+        focus.append(' ',rest);
+      }
     }
     if (options.line) add(col,'div','opening-line',options.line===PROFILE.tagline
       ? options.line.replace('. Stubborn','.\nStubborn') : options.line);

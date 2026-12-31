@@ -6,7 +6,7 @@ My personal portfolio designed like a vintage IBM 5151 green-phosphor CRT termin
 
 ## What’s inside
 
-- **Vintage 3D CRT monitor:** Real Three.js bezel around sharp, selectable HTML text (with working contrast and brightness knobs).
+- **Vintage CRT monitor:** Compact phones use a lightweight CSS frame with touch controls. Desktop screens add a Three.js bezel and rotary knobs after the text loads.
 - **Scroll-synced typing:** Text types out as you scroll down and deletes smoothly as you scroll back up.
 - **Interactive touches:** Pixel companion, clickable skill proofs, draggable **Off the Clock** interest board, and a mini terminal (press `/` or tap `>_ [ / ]`).
 - **Featured projects:** *Super Send*, *RecoverAI*, and *The Commandment* — each with its own terminal-style write-up page.
@@ -28,12 +28,18 @@ Open `http://127.0.0.1:8766/`. Add `?dev=1` to the URL to open the customizer (`
 
 ## Checks
 
+Leave the local server running for the opening and companion tests. The public browser check uses Playwright Firefox, WebKit and installed Chrome. Run the startup check by itself for consistent throttled timings.
+
 ```bash
 python3 -X utf8 tests/verify_crt.py --quiet
 python3 -X utf8 tests/verify_content.py --quiet
 python3 -X utf8 tests/verify_opening.py --quiet
 python3 -X utf8 tests/verify_racer_poses.py --quiet
 python3 -X utf8 tests/verify_elements.py --quiet
+python3 -X utf8 tests/verify_companion.py --quiet
+python3 -X utf8 tests/verify_placement.py --quiet
+python3 -X utf8 tests/verify_public.py --quiet
+python3 -X utf8 tests/verify_startup.py --quiet
 ```
 
 ## Notes
