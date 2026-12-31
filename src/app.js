@@ -1105,7 +1105,7 @@ function runSpeedPreview() {
     el.textContent = SPEED_SAMPLE;
     return;
   }
-  const cps = Math.max(25, state.cfg.typingSpeed || 68);
+  const cps = Math.max(25, state.cfg.typingSpeed || DEFAULT_CONFIG.typingSpeed);
   const ms = 1000 / cps;
   let i = 0;
   let dir = 1;

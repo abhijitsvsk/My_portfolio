@@ -166,11 +166,13 @@ export class TypingController {
   }
 
   _computeTarget(item, vpTop, vpH, atBottom) {
-    if (this.reduced || atBottom) {
+    if (this.reduced) {
       return item.mode === 'box' ? true : item.total;
     }
     const r = item.el.getBoundingClientRect();
     const topRel = r.top - vpTop;
+    item.visible = r.height > 0 && r.bottom > vpTop && topRel < vpH;
+    if (atBottom) return item.mode === 'box' ? true : item.total;
 
     // Release keyboard pin once the user scrolls this block fully back below the fold.
     if (item.pinned) {
@@ -230,7 +232,8 @@ export class TypingController {
     const vp = this.scrollEl.getBoundingClientRect();
     const vpH = Math.max(1, vp.height);
     const atBottom = curTop + vpH >= this.scrollEl.scrollHeight - 16;
-    this.isAtBottom = atBottom;
+    const creative = this.getCfg().checkpoint !== 'cp1';
+    let entering = 0;
 
     let needsLoop = false;
     for (const item of this.items) {
@@ -249,6 +252,19 @@ export class TypingController {
         continue;
       }
 
+      // Skipped sections should be ready when revisited, without competing
+      // with the lines the visitor can actually see.
+      if (creative && !item.visible) {
+        if (item.shown !== tgt) this._applyInstant(item, tgt);
+        // A quick reversal can hide a delayed line before its first frame.
+        item.target = item.frac = tgt;
+        item.delay = 0;
+        continue;
+      }
+      if (creative && tgt > 0 && !item.shown && !item.target) {
+        item.delay = Math.min(entering++, 4) * 0.11;
+      }
+      if (!tgt) item.delay = 0;
       item.target = tgt;
       if (item.shown !== item.target) needsLoop = true;
     }
@@ -274,70 +290,50 @@ export class TypingController {
     // Chase target smoothly forward (typing) OR backward (erasing) at cfg.typingSpeed cps.
     const cfg = this.getCfg();
     const isCreative = cfg.checkpoint !== 'cp1';
-    const baseSpeed = Math.max(25, cfg.typingSpeed || 68);
+    const baseSpeed = Math.max(25, cfg.typingSpeed);
     let active = false;
     let changed = false;
-
-    const textItems = this.items.filter((it) => it.mode !== 'box');
-    const pendingForward = textItems.filter((it) => it.shown < it.target);
-    const pendingBack = textItems.filter((it) => it.shown > it.target);
     let caretItem = null;
+    let partial = null;
 
-    if (isCreative) {
-      // Single-beam feel when scrolling gently (<= 2 pending items);
-      // flush briskly in parallel during fast scrolls / jumps so lines never strand half-typed!
-      const leadFwd = pendingForward[0] || null;
-      const leadBack = pendingBack[pendingBack.length - 1] || null;
-      const isJump = pendingForward.length > 2 || pendingBack.length > 2 || this.isAtBottom || this.isSettled;
-      const targetsToMove = isJump
-        ? textItems.filter((it) => Math.abs(it.target - it.frac) > 0.01 || it.shown !== it.target)
-        : [leadFwd, leadBack].filter(Boolean);
-
-      for (const item of targetsToMove) {
-        const diff = item.target - item.frac;
-        const dist = Math.abs(diff);
-        const speedBoost = this.isSettled ? 4.5 : (isJump ? 2.4 : 1.0);
-        const scale = Math.max(1.5, item.total / 22, dist / 11) * speedBoost;
-        const step = baseSpeed * scale * dt;
-        if (dist <= step) item.frac = item.target;
-        else item.frac += Math.sign(diff) * step;
-
-        const nextShown = Math.max(0, Math.min(item.total, Math.round(item.frac)));
-        if (nextShown !== item.shown) {
-          item.shown = nextShown;
-          if (item.mode === 'attr') item.el.dataset.typed = item.full.slice(0, item.shown);
-          else item.textNode.nodeValue = item.full.slice(0, item.shown);
-          item.el.classList.toggle('is-typed', item.shown >= item.total);
-          changed = true;
-        }
-        if (item.shown !== item.target) active = true;
+    for (const item of this.items) {
+      if (item.mode === 'box') continue;
+      if (item.shown === item.target) {
+        if (item.caret && item.shown > 0 && item.shown < item.total) partial = item;
+        continue;
       }
-      caretItem = leadFwd || leadBack || textItems.findLast((it) => it.caret && it.shown > 0 && it.shown < it.total) || null;
-      this._updateCaret(caretItem);
-      if (textItems.some((it) => it.shown !== it.target)) active = true;
-    } else {
-      for (const item of textItems) {
-        const diff = item.target - item.frac;
-        if (Math.abs(diff) < 0.01 && item.shown === item.target) continue;
 
-        const dist = Math.abs(diff);
-        const scale = Math.max(1, item.total / 34, dist / 18);
-        const step = baseSpeed * scale * dt;
-        if (dist <= step) item.frac = item.target;
-        else item.frac += Math.sign(diff) * step;
-
-        const nextShown = Math.max(0, Math.min(item.total, Math.round(item.frac)));
-        if (nextShown !== item.shown) {
-          item.shown = nextShown;
-          if (item.mode === 'attr') item.el.dataset.typed = item.full.slice(0, item.shown);
-          else item.textNode.nodeValue = item.full.slice(0, item.shown);
-          item.el.classList.toggle('is-typed', item.shown >= item.total);
-          changed = true;
-        }
-        if (item.shown !== item.target) active = true;
+      if (item.delay > 0) {
+        item.delay -= dt;
+        active = true;
+        continue;
       }
-      this._updateCaret(null);
+
+      const diff = item.target - item.frac;
+      const dist = Math.abs(diff);
+      // Keep short lines at the selected cadence, even during jumps and
+      // settling. Only long paragraphs need a higher rate to stay readable.
+      const scale = isCreative
+        ? Math.max(1, item.total / 74)
+        : Math.max(1, item.total / 34, dist / 18);
+      const step = baseSpeed * scale * dt;
+      item.frac = dist <= step ? item.target : item.frac + Math.sign(diff) * step;
+
+      const nextShown = Math.round(item.frac);
+      if (nextShown !== item.shown) {
+        item.shown = nextShown;
+        const slice = item.full.slice(0, item.shown);
+        if (item.mode === 'attr') item.el.dataset.typed = slice;
+        else item.textNode.nodeValue = slice;
+        item.el.classList.toggle('is-typed', item.shown >= item.total);
+        changed = true;
+      }
+      if (item.shown !== item.target) {
+        active = true;
+        if (item.caret && (!caretItem || diff < 0)) caretItem = item;
+      }
     }
+    this._updateCaret(caretItem || partial);
 
     if (changed && this.onDirty) this.onDirty();
     if (active) {

@@ -190,7 +190,7 @@ export const CHECKPOINT_CREATIVE = {
   photoScanlines: 0.14,
   photoPixelate: 1,
   cursorStyle: '_',
-  typingSpeed: 68,
+  typingSpeed: 40,
   scrubSpan: 180,
 };
 

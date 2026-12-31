@@ -119,7 +119,7 @@ def run():
         "projectTitleSize": 44,
         "photoTint": 0.68,
         "photoPixelate": 1,
-        "typingSpeed": 68,
+        "typingSpeed": 40,
         "scrubSpan": 180,
     }
     for k, v in expected_defaults.items():
